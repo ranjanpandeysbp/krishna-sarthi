@@ -1,0 +1,52 @@
+/* Source for app/static/app.css. After editing this, a template or app.js: npm run css */
+@import "tailwindcss" source(none);
+@source "../app/templates";
+@source "../app/static/app.js";
+
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url("fonts/mukta-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url("fonts/mukta-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url("fonts/mukta-devanagari-400-normal.woff2") format("woff2"); unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: "Tiro Devanagari Sanskrit"; font-weight: 400; font-display: swap; src: url("fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Yatra One"; font-weight: 400; font-display: swap; src: url("fonts/yatra-one-latin-400-normal.woff2") format("woff2"); }
+
+@theme {
+  --font-sans: Mukta, "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-sanskrit: "Tiro Devanagari Sanskrit", "Noto Serif Devanagari", serif;
+  --font-display: "Yatra One", Mukta, serif;
+  --color-peacock: #00565c;
+  --color-pitambara: #ffc92e;
+  --color-pitambara-light: #ffdb70;
+  --color-lotus: #b8145a;
+  --color-lotus-night: #ff8fbd;
+  --color-ink: #0c2a2d;
+  --color-soft: #4a6466;
+  --color-line: #c9dcda;
+  --color-verse: #ffe58a;
+  --color-night: #062a2e;
+  --color-mist: #eaf6f3;
+  --color-soft-night: #a9c9c6;
+  --color-line-night: #1f5257;
+  --color-verse-night: #0f474c;
+}
+
+@layer base {
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--color-lotus); outline-offset: 2px; }
+}
+
+@layer components {
+  .me { @apply mt-7 mb-4 ml-auto w-fit max-w-[88%] rounded-3xl rounded-br bg-peacock px-5 py-2.5 break-words whitespace-pre-wrap text-white; }
+  /* Leaves room so the newest question can scroll to the top. */
+  .ans:last-child { min-height: calc(100dvh - 15rem); }
+  .ans p { @apply mb-3.5 max-w-prose break-words; }
+  .ans .wait { @apply text-soft dark:text-soft-night; }
+  .cite { @apply cursor-pointer font-semibold text-lotus underline underline-offset-3 dark:text-lotus-night; }
+  .verse { @apply my-3.5 rounded-3xl rounded-tl bg-verse px-6 pt-4 pb-1 dark:bg-verse-night; }
+  .verse h2 { @apply mb-2 text-base font-semibold; }
+  .verse .sanskrit { @apply mb-1.5 font-sanskrit text-[21px] whitespace-pre-line; }
+  .verse .latin { @apply mb-2.5 text-[15px] whitespace-pre-line italic; }
+  .help { @apply mb-4 rounded-2xl border-3 border-lotus px-5 pt-4 pb-1 dark:border-lotus-night; }
+  .help a { @apply font-semibold text-lotus underline dark:text-lotus-night; }
+  .actions { @apply flex flex-wrap gap-2; }
+  .copy { @apply min-h-11 cursor-pointer rounded-3xl border border-line px-5 dark:border-line-night; }
+}

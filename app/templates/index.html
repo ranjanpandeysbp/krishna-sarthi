@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block head %}<script src="{{ url_for('static', path='app.js').path }}" defer></script>{% endblock %}
+
+{% block body %}
+<main id="main" class="flex-1 overflow-x-hidden overflow-y-auto">
+  <section id="hero" class="relative flex min-h-full items-center overflow-hidden bg-peacock text-white">
+    {% include "_feather.html" %}
+    <div class="relative z-10 mx-auto w-full max-w-6xl px-6 py-8">
+      <h1 class="mb-3 max-w-[11em] font-display text-4xl leading-tight sm:text-5xl">What is weighing on you?</h1>
+      <p class="mb-6 max-w-md">Arjuna put down his bow and asked Krishna what to do. Ask your own question here and hear what the Bhagavad Gita offers, with the verses it comes from.</p>
+      <div id="starters" class="grid max-w-md gap-2.5">
+        {% for q in starters %}
+        <button type="button" class="min-h-11 cursor-pointer rounded-3xl rounded-tl bg-pitambara px-5 py-2.5 text-start leading-snug text-ink hover:bg-pitambara-light">{{ q }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <div id="log" class="mx-auto w-full max-w-3xl px-5 pt-7 pb-10" aria-live="polite" hidden></div>
+</main>
+
+<footer class="border-t border-line bg-white py-3 dark:border-line-night dark:bg-night">
+  <div class="mx-auto w-full max-w-3xl px-5">
+    <form id="form" class="flex items-end gap-2">
+      <textarea id="q" rows="1" maxlength="2000" placeholder="Your question" aria-label="Your question"
+        class="max-h-40 min-w-0 flex-1 resize-none rounded-3xl border-2 border-peacock bg-transparent px-5 py-2.5 leading-snug dark:border-[#3d9a9f]"></textarea>
+      <button type="button" id="mic" class="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-peacock aria-pressed:border-lotus aria-pressed:bg-lotus aria-pressed:text-white dark:border-[#3d9a9f]" aria-label="Speak your question" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button id="go" class="h-12 cursor-pointer rounded-3xl bg-peacock px-6 font-semibold text-white">Ask</button>
+    </form>
+    <p id="voice-msg" class="mt-2 text-[15px] leading-snug" role="status" hidden></p>
+    <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 text-[13px] leading-snug text-soft dark:text-soft-night">
+      <span>An AI guide to the Gita. It is not Krishna, a priest, a doctor or a lawyer, and it can be wrong.</span>
+      <button type="button" id="new" class="min-h-8 cursor-pointer underline" hidden>New conversation</button>
+      <label id="lang-box" class="flex min-h-8 items-center gap-1.5" hidden>I speak
+        <select id="lang" class="min-h-8 cursor-pointer rounded-lg border border-line bg-white px-1 text-ink dark:border-line-night dark:bg-night dark:text-mist">
+          {% for code, name in languages %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+        </select>
+      </label>
+      <form method="post" action="/logout"><button class="min-h-8 cursor-pointer underline">Sign out {{ mobile }}</button></form>
+    </div>
+  </div>
+</footer>
+
+<template id="help">
+  <div class="help">
+    <p>You do not have to carry this alone. Please talk to a person now.</p>
+    <p><a href="tel:14416">14416</a> Tele-MANAS, free mental health support in India, day and night</p>
+    <p><a href="tel:112">112</a> emergency services in India and many other countries</p>
+    <p><a href="https://findahelpline.com" rel="noopener noreferrer" target="_blank">findahelpline.com</a> helplines in other countries</p>
+  </div>
+</template>
+{% endblock %}

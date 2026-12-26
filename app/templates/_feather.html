@@ -1,0 +1,17 @@
+<svg viewBox="0 0 420 760" aria-hidden="true" class="pointer-events-none absolute -right-44 -top-[3%] h-[112%] opacity-20 sm:-right-8 sm:opacity-100 lg:right-[7%]">
+  <g fill="none" stroke-linecap="round">
+    {%- set greens = ['#1d8a5b', '#3fae5a', '#0f7f86', '#8fbf3a'] %}
+    {%- for i in range(74) %}
+    {%- set y = 212 + i * 7.2 %}{% set x = 210 - (i / 74) ** 2 * 56 %}{% set l = 205 - i * 1.5 %}{% set up = 112 - i * 0.5 %}
+    {%- for s in (-1, 1) %}
+    <path d="M{{ x|round(1) }} {{ y|round(1) }}Q{{ (x + s * l * 0.55)|round(1) }} {{ (y - 8)|round(1) }} {{ (x + s * l)|round(1) }} {{ (y - up)|round(1) }}" stroke="{{ greens[i % 4] }}" stroke-width="{{ (3.2 - i * 0.018)|round(2) }}"/>
+    {%- endfor %}
+    {%- endfor %}
+  </g>
+  <path d="M210 235C214 420 196 600 150 770" fill="none" stroke="#f3e3a0" stroke-width="6"/>
+  <path d="M210 60C300 90 335 180 300 262C278 312 240 328 210 330C180 328 142 312 120 262C85 180 120 90 210 60Z" fill="#7fa82e"/>
+  <path d="M210 88C282 114 308 186 280 252C262 292 234 304 210 305C186 304 158 292 140 252C112 186 138 114 210 88Z" fill="#c98a1b"/>
+  <ellipse cx="210" cy="214" rx="62" ry="74" fill="#12b5b0"/>
+  <path d="M210 168C222 150 256 162 254 204C252 246 226 268 210 270C194 268 168 246 166 204C164 162 198 150 210 168Z" fill="#16246e"/>
+  <path d="M178 200C178 178 190 170 200 176" fill="none" stroke="#5e78d8" stroke-width="5" stroke-linecap="round"/>
+</svg>

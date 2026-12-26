@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in to Krishna Saarthi{% endblock %}
+
+{% block body %}
+<main class="relative flex flex-1 items-center overflow-x-hidden overflow-y-auto bg-peacock text-white">
+  {% include "_feather.html" %}
+  <div class="relative z-10 mx-auto w-full max-w-6xl px-6 py-8">
+    <h1 class="mb-6 font-display text-4xl leading-tight sm:text-5xl">Krishna Saarthi</h1>
+    <form method="post" action="/login" class="grid max-w-sm gap-4">
+      {% if error %}<p id="error" role="alert" class="rounded-2xl bg-white px-5 py-2.5 leading-snug text-lotus">{{ error }}</p>{% endif %}
+      <label class="grid gap-1 font-semibold">Mobile number
+        <input name="mobile" type="tel" inputmode="tel" autocomplete="username" maxlength="20" required value="{{ mobile }}"
+          class="h-12 rounded-3xl bg-white px-5 font-normal text-ink">
+      </label>
+      <label class="grid gap-1 font-semibold">Password
+        <input name="password" type="password" autocomplete="current-password" maxlength="50" required
+          class="h-12 rounded-3xl bg-white px-5 font-normal text-ink">
+      </label>
+      <button class="h-12 cursor-pointer rounded-3xl bg-pitambara px-6 font-semibold text-ink hover:bg-pitambara-light">Sign in</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

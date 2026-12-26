@@ -1,0 +1,12 @@
+{
+  "name": "krishna-saarthi-styles",
+  "private": true,
+  "scripts": {
+    "css": "tailwindcss -i styles/app.css -o app/static/app.css --minify",
+    "css:watch": "tailwindcss -i styles/app.css -o app/static/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}
