@@ -38,7 +38,7 @@ nohup .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 1997 > app.log 2>&1 &
 
 ```bash
 tail -f app.log                    # watch the log (Ctrl+C to leave)
-curl http://127.0.0.1:8080/healthz # check that it is running
+curl http://127.0.0.1:1997/healthz # check that it is running
 kill "$(cat app.pid)"              # stop it
 ```
 
@@ -72,7 +72,7 @@ sudo systemctl restart krishna-saarthi  # after changing the code or .env
 sudo systemctl disable --now krishna-saarthi  # stop, and do not start at boot
 ```
 
-Use one method or the other, not both: they share port 8080. Both listen only on the machine itself. To let visitors in, put an HTTPS reverse proxy such as Nginx or Caddy in front (see "Before going public").
+Use one method or the other, not both: running two copies splits the visitor limits. The `nohup` command above accepts connections from anywhere on port 1997, without encryption, so use it for testing. The systemd service listens only on the machine itself, on port 8080. For real visitors, put an HTTPS reverse proxy such as Nginx or Caddy in front (see "Before going public").
 
 To try the site without your API, run `uvicorn mock_api:app --port 8000` in a second terminal and put any token in `.env`.
 
@@ -84,11 +84,11 @@ This is not real protection. Anyone who knows a number can work out its password
 
 The number is kept only in a signed cookie, for 30 days. Set `SESSION_SECRET` in `.env` to keep visitors signed in when the server restarts.
 
-## Other texts and teachers
+## Other texts, stories and sayings
 
-Below the Gita answer, the page shows up to three teachings chosen from `app/data/wisdom.json`, each applied to the visitor's question. The guide can only use teachings in that file, so it cannot invent a source. If nothing fits, the section is left out, and it never appears when someone may be in distress.
+Below the Gita answer, the page can show up to 2 teachings from other texts and teachers, 1 traditional story, 1 real-life story, and 2 muhavare or sayings. All come from `app/data/wisdom.json`, each applied to the visitor's question. The guide can only use entries in that file, so it cannot invent a source. If nothing fits, a section is left out, and none appear when someone may be in distress.
 
-Each entry is `[code, source, teaching]`. To add one, use a new code (a letter and a number), write the teaching in your own words, and restart the app. The entries are short paraphrases written with AI help: have someone who knows the texts check them before going public.
+Each entry is `[code, source, teaching]`. To add one, use a new code: `s` for a story, `h` for a real life, `p` for a saying, or `r`, `m`, `u`, `v`, `g` for texts and teachers, then an unused number. Write it in your own words, and restart the app. The entries are short paraphrases written with AI help: have someone who knows the texts check them before going public.
 
 ## Voice
 
@@ -101,7 +101,7 @@ Some browsers, including Chrome, send microphone audio to their own speech servi
 
 | Step | Call |
 |---|---|
-| Choose 1 to 3 verses and up to 3 other teachings, and check for distress | `POST /v1/run` with `json_schema` |
+| Choose 1 to 3 verses and up to 6 other teachings, stories and sayings, and check for distress | `POST /v1/run` with `json_schema` |
 | Write the answer | `POST /v1/stream` with `raw_events: true` |
 | Connection check only | `GET /health`, `/v1/models`, `/v1/config` |
 

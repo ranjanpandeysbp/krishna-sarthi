@@ -9,7 +9,7 @@ import mock_api
 from app import auth, main
 from app.client import ChatAPI
 from app.config import Settings
-from app.guide import VERSES, WISDOM, visible
+from app.guide import SECTIONS, VERSES, WISDOM, visible
 
 TOKEN = "secret-token-123"
 MOBILE = "9876543210"
@@ -90,7 +90,8 @@ def test_answer(make):
     assert [v["id"] for v in cards] == ["2.47", "6.5"]
     assert cards[0]["sanskrit"] == VERSES["2.47"][2] and cards[0]["meaning"]
     more = [e for e in events if e["type"] == "wisdom"]
-    assert [w["id"] for w in more] == ["r3", "u1"]  # made-up and unchosen ones are dropped
+    assert [w["id"] for w in more] == ["r3", "u1", "s16", "h1", "p1"]  # in page order; made-up and extra ones are dropped
+    assert len({w["section"] for w in more}) == 4
     assert more[0]["source"] == WISDOM["r3"][1] and more[0]["text"].startswith("Hanuman")
     assert WISDOM["r3"][2] in mock_api.app.state.requests[1]["system_prompt"]
     assert events[-1]["type"] == "done" and TOKEN not in r.text
@@ -101,6 +102,7 @@ def test_wisdom_data():
     assert len(WISDOM) == len(rows)
     for row in rows:
         assert len(row) == 3 and all(row) and re.fullmatch(r"[a-z]\d+", row[0]) and "|" not in "".join(row)
+        assert sum(row[0][0] in letters for _, letters, _ in SECTIONS) == 1
 
 
 def test_visitors_get_no_tools(make):

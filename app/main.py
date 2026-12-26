@@ -25,6 +25,8 @@ from .guide import answer
 HERE = Path(__file__).parent
 log = logging.getLogger("uvicorn.error")
 templates = Jinja2Templates(directory=HERE / "templates")
+# Added to the script and style links, so browsers fetch them again after an update.
+templates.env.globals["version"] = max(int((HERE / "static" / f).stat().st_mtime) for f in ("app.js", "app.css"))
 
 STARTERS = [
     "I work hard but nothing comes of it. Why keep going?",

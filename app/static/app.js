@@ -81,6 +81,12 @@ function voiceFor(text) {
   return { lang, voice, missing: all.length > 0 && !voice };
 }
 
+// Leaves out verse numbers, and the Latin spelling that follows a Hindi saying.
+function spokenSource(source) {
+  if (/[\u0900-\u097f]/.test(source)) source = source.replace(/\s*\([^)]*\)/, '');
+  return source.replace(/\s\d[\d.-]*/g, '');
+}
+
 function listenButton(text, verses, others) {
   const b = el('button', 'copy', 'Listen');
   b.type = 'button';
@@ -89,7 +95,7 @@ function listenButton(text, verses, others) {
     stopReading();
     if (wasReading) return;
     stopListening();
-    const parts = [text.replace(/\s?\[[\d.,;\s]+\]/g, ''), ...verses.flatMap(v => [v.sanskrit.replace(/[\d.।॥|]+/g, ' '), v.meaning]), ...others.flatMap(w => [w.source.replace(/\s\d[\d.-]*/g, ''), w.text])]
+    const parts = [text.replace(/\s?\[[\d.,;\s]+\]/g, ''), ...verses.flatMap(v => [v.sanskrit.replace(/[\d.।॥|]+/g, ' '), v.meaning]), ...others.flatMap(w => [spokenSource(w.source), w.text])]
       // Sentence by sentence, because some browsers cut off long passages.
       .flatMap(t => t.match(/[^.!?।\n]+[.!?।]*/g) || []).map(t => t.trim()).filter(t => /[\p{L}\p{N}]/u.test(t));
     const queue = parts.map(t => [t, voiceFor(t)]).filter(([, v]) => !v.missing).map(([t, v]) => {
@@ -230,7 +236,7 @@ async function ask(question) {
       else if (e.type === 'text') { text += e.text; paint(body, text, ids, prefix); }
       else if (e.type === 'verse') { verses.push(e); ans.append(verseCard(e, prefix)); }
       else if (e.type === 'wisdom') {
-        if (!others.length) ans.append(el('h2', 'more', 'From other Indian texts and teachers'));
+        if (others.at(-1)?.section !== e.section) ans.append(el('h2', 'more', e.section));
         others.push(e);
         ans.append(wisdomCard(e));
       }
@@ -249,6 +255,7 @@ async function ask(question) {
   if (text) turns.push({ role: 'assistant', text: [text, ...others.map(w => `${w.source}: ${w.text}`)].join('\n\n') });
   if (problem) {
     if (!text) {
+      showAsk(true); // the question goes back in the box
       turns.pop();
       body.replaceChildren();
       if (!$('q').value) { $('q').value = question; grow(); }
@@ -261,6 +268,15 @@ async function ask(question) {
     ans.append(actions);
   }
 }
+
+// Hides everything at the bottom of the page, to leave more room for reading.
+function showAsk(open) {
+  $('ask-box').hidden = !open;
+  $('fold').setAttribute('aria-expanded', open);
+  $('fold-text').textContent = open ? 'Hide' : 'Ask a question';
+  if (open) grow(); else stopListening();
+}
+$('fold').addEventListener('click', () => showAsk($('ask-box').hidden));
 
 function grow() {
   $('q').style.height = 'auto';
