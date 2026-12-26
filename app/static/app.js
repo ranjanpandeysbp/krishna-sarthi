@@ -40,6 +40,12 @@ function verseCard(v, prefix) {
   return card;
 }
 
+function wisdomCard(w) {
+  const card = el('article', 'wisdom');
+  card.append(el('h3', '', w.source), el('p', '', w.text));
+  return card;
+}
+
 function copyButton(text) {
   const b = el('button', 'copy', 'Copy answer');
   b.type = 'button';
@@ -75,7 +81,7 @@ function voiceFor(text) {
   return { lang, voice, missing: all.length > 0 && !voice };
 }
 
-function listenButton(text, verses) {
+function listenButton(text, verses, others) {
   const b = el('button', 'copy', 'Listen');
   b.type = 'button';
   b.onclick = () => {
@@ -83,7 +89,7 @@ function listenButton(text, verses) {
     stopReading();
     if (wasReading) return;
     stopListening();
-    const parts = [text.replace(/\s?\[[\d.,;\s]+\]/g, ''), ...verses.flatMap(v => [v.sanskrit.replace(/[\d.।॥|]+/g, ' '), v.meaning])]
+    const parts = [text.replace(/\s?\[[\d.,;\s]+\]/g, ''), ...verses.flatMap(v => [v.sanskrit.replace(/[\d.।॥|]+/g, ' '), v.meaning]), ...others.flatMap(w => [w.source.replace(/\s\d[\d.-]*/g, ''), w.text])]
       // Sentence by sentence, because some browsers cut off long passages.
       .flatMap(t => t.match(/[^.!?।\n]+[.!?।]*/g) || []).map(t => t.trim()).filter(t => /[\p{L}\p{N}]/u.test(t));
     const queue = parts.map(t => [t, voiceFor(t)]).filter(([, v]) => !v.missing).map(([t, v]) => {
@@ -204,7 +210,7 @@ async function ask(question) {
   $('log').append(me, ans);
   me.scrollIntoView({ block: 'start' });
 
-  let text = '', ids = [], verses = [], help = false, finished = false, problem = '';
+  let text = '', ids = [], verses = [], others = [], help = false, finished = false, problem = '';
   try {
     const response = await fetch('/ask', {
       method: 'POST',
@@ -223,6 +229,11 @@ async function ask(question) {
       else if (e.type === 'verses') ids = e.ids;
       else if (e.type === 'text') { text += e.text; paint(body, text, ids, prefix); }
       else if (e.type === 'verse') { verses.push(e); ans.append(verseCard(e, prefix)); }
+      else if (e.type === 'wisdom') {
+        if (!others.length) ans.append(el('h2', 'more', 'From other Indian texts and teachers'));
+        others.push(e);
+        ans.append(wisdomCard(e));
+      }
       else if (e.type === 'error') problem = e.text;
       else if (e.type === 'done') finished = true;
     }
@@ -234,7 +245,8 @@ async function ask(question) {
   ctl = null;
   $('go').textContent = 'Ask';
 
-  if (text) turns.push({ role: 'assistant', text });
+  // The teachings go along too, so a follow-up question can refer to them.
+  if (text) turns.push({ role: 'assistant', text: [text, ...others.map(w => `${w.source}: ${w.text}`)].join('\n\n') });
   if (problem) {
     if (!text) {
       turns.pop();
@@ -244,8 +256,8 @@ async function ask(question) {
     body.append(el('p', 'wait', problem));
   } else {
     const actions = el('div', 'actions');
-    if (synth) actions.append(listenButton(text, verses));
-    if (!help) actions.append(copyButton([text, ...verses.map(v => `Bhagavad Gita ${v.id}\n${v.sanskrit}\n${v.meaning}`)].join('\n\n')));
+    if (synth) actions.append(listenButton(text, verses, others));
+    if (!help) actions.append(copyButton([text, ...verses.map(v => `Bhagavad Gita ${v.id}\n${v.sanskrit}\n${v.meaning}`), ...others.map(w => `${w.source}\n${w.text}`)].join('\n\n')));
     ans.append(actions);
   }
 }

@@ -18,7 +18,10 @@ This week, pick one task and finish it for its own sake. Be a friend to yourself
 
 ===
 2.47 | You have a right to your work, not to a claim on its fruits.
-6.5 | Lift yourself by your own self; you can be your own friend or your own enemy."""
+6.5 | Lift yourself by your own self; you can be your own friend or your own enemy.
+r3 | Hanuman lost heart in Lanka, then chose to search once more. Try once more before you decide it is over. (Sample.)
+u1 | Yama tells Nachiketa that the good and the pleasant are different paths. Ask which one this is. (Sample.)
+g9 | This was not chosen, so it must not appear."""
 
 
 def auth(c: HTTPAuthorizationCredentials = Depends(HTTPBearer())):
@@ -46,7 +49,7 @@ async def run(request: Request):
     body = await request.json()
     app.state.requests.append(body)
     distress = "TEST-DISTRESS" in body["prompt"]
-    return {"result": "", "structured_output": {"verses": ["2.47", "6.5", "99.1"], "distress": distress}}
+    return {"result": "", "structured_output": {"verses": ["2.47", "6.5", "99.1"], "others": ["r3", "u1", "zz9"], "distress": distress}}
 
 
 @app.post("/v1/stream", dependencies=[Depends(auth)])

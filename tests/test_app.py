@@ -1,4 +1,5 @@
 import json
+import re
 
 import httpx
 import pytest
@@ -8,7 +9,7 @@ import mock_api
 from app import auth, main
 from app.client import ChatAPI
 from app.config import Settings
-from app.guide import VERSES, visible
+from app.guide import VERSES, WISDOM, visible
 
 TOKEN = "secret-token-123"
 MOBILE = "9876543210"
@@ -88,7 +89,18 @@ def test_answer(make):
     cards = [e for e in events if e["type"] == "verse"]
     assert [v["id"] for v in cards] == ["2.47", "6.5"]
     assert cards[0]["sanskrit"] == VERSES["2.47"][2] and cards[0]["meaning"]
+    more = [e for e in events if e["type"] == "wisdom"]
+    assert [w["id"] for w in more] == ["r3", "u1"]  # made-up and unchosen ones are dropped
+    assert more[0]["source"] == WISDOM["r3"][1] and more[0]["text"].startswith("Hanuman")
+    assert WISDOM["r3"][2] in mock_api.app.state.requests[1]["system_prompt"]
     assert events[-1]["type"] == "done" and TOKEN not in r.text
+
+
+def test_wisdom_data():
+    rows = json.loads((main.HERE / "data" / "wisdom.json").read_text("utf-8"))
+    assert len(WISDOM) == len(rows)
+    for row in rows:
+        assert len(row) == 3 and all(row) and re.fullmatch(r"[a-z]\d+", row[0]) and "|" not in "".join(row)
 
 
 def test_visitors_get_no_tools(make):
@@ -105,7 +117,7 @@ def test_distress_skips_scripture(make, text, calls):
     with make() as c:
         _, events = ask(c, text)
     assert events[0]["type"] == "help"
-    assert not any(e["type"].startswith("verse") for e in events)
+    assert not any(e["type"].startswith(("verse", "wisdom")) for e in events)
     assert len(mock_api.app.state.requests) == calls
 
 

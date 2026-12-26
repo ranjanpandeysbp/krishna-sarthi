@@ -1,6 +1,6 @@
 # Krishna Saarthi
 
-A website where anyone can ask a life question and get an answer grounded in the Bhagavad Gita. FastAPI, Jinja and Tailwind, connected to your Chat Platform API.
+A website where anyone can ask a life question and get an answer grounded in the Bhagavad Gita, with related teachings from the Ramayana, Mahabharata, Upanishads, Vedas and India's teachers. FastAPI, Jinja and Tailwind, connected to your Chat Platform API.
 
 ## Run it
 
@@ -33,7 +33,7 @@ cp -n .env.example .env            # then fill in .env
 Start it. It keeps running after you close the terminal:
 
 ```bash
-nohup .venv/bin/uvicorn app.main:app --port 8080 > app.log 2>&1 & echo $! > app.pid
+nohup .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 1997 > app.log 2>&1 & echo $! > app.pid
 ```
 
 ```bash
@@ -84,6 +84,12 @@ This is not real protection. Anyone who knows a number can work out its password
 
 The number is kept only in a signed cookie, for 30 days. Set `SESSION_SECRET` in `.env` to keep visitors signed in when the server restarts.
 
+## Other texts and teachers
+
+Below the Gita answer, the page shows up to three teachings chosen from `app/data/wisdom.json`, each applied to the visitor's question. The guide can only use teachings in that file, so it cannot invent a source. If nothing fits, the section is left out, and it never appears when someone may be in distress.
+
+Each entry is `[code, source, teaching]`. To add one, use a new code (a letter and a number), write the teaching in your own words, and restart the app. The entries are short paraphrases written with AI help: have someone who knows the texts check them before going public.
+
 ## Voice
 
 - **Speak:** the microphone button turns speech into text in the question box. Choose the language under "I speak". It appears only in browsers that support speech recognition, such as Chrome and Edge, and needs HTTPS (or localhost).
@@ -95,7 +101,7 @@ Some browsers, including Chrome, send microphone audio to their own speech servi
 
 | Step | Call |
 |---|---|
-| Choose 1 to 3 verses and check for distress | `POST /v1/run` with `json_schema` |
+| Choose 1 to 3 verses and up to 3 other teachings, and check for distress | `POST /v1/run` with `json_schema` |
 | Write the answer | `POST /v1/stream` with `raw_events: true` |
 | Connection check only | `GET /health`, `/v1/models`, `/v1/config` |
 
@@ -106,6 +112,7 @@ The spec does not define response bodies. The app expects `structured_output` fr
 ## Where things are
 
 - `app/guide.py`: the guide's voice, rules, distress detection and answer flow
+- `app/data/`: the Gita verses and the other teachings
 - `app/client.py`: the API client
 - `app/auth.py`: sign-in and the session cookie
 - `app/main.py`: routes and visitor limits
